@@ -1,0 +1,83 @@
+.TH HSH 1 "December 2026" "hsh 1.0" "Simple Shell Manual"
+.SH NAME
+hsh \- simple UNIX command interpreter
+.SH SYNOPSIS
+.B hsh
+.br
+.B echo
+.I "command"
+.B | hsh
+.SH DESCRIPTION
+.B hsh
+is a simple command interpreter that mimics the basic behavior of
+.BR sh (1).
+It reads a line, splits it into a command and its arguments, locates the
+program, and runs it in a child process. The shell waits for the child to
+finish before reading the next line.
+.SS Modes
+.TP
+.B Interactive mode
+When the standard input is a terminal,
+.B hsh
+displays the prompt
+.B ($)
+and waits for a command.
+.TP
+.B Non-interactive mode
+When the standard input is not a terminal (a pipe or a file),
+.B hsh
+reads and runs the commands without displaying a prompt.
+.SS Command lookup
+If the command contains a slash
+.RB ( / ),
+it is run directly as a path. Otherwise,
+.B hsh
+searches each directory listed in the
+.B PATH
+environment variable, in order, and runs the first executable match.
+If the command is not found, an error is printed and the shell continues.
+.SH BUILT-IN COMMANDS
+.TP
+.B exit
+Exit the shell.
+.TP
+.B env
+Print the current environment, one variable per line.
+.SH EXIT STATUS
+.B hsh
+returns the exit status of the last command executed. If a command is
+not found, the status is 127.
+.SH EXAMPLES
+Interactive:
+.PP
+.nf
+$ ./hsh
+($) /bin/ls -l
+($) exit
+.fi
+.PP
+Non-interactive:
+.PP
+.nf
+$ echo "/bin/ls" | ./hsh
+.fi
+.SH ERRORS
+Errors are printed to the standard error in the same format as
+.BR sh (1),
+using
+.I argv[0]
+as the program name:
+.PP
+.nf
+$ echo "qwerty" | ./hsh
+\&./hsh: 1: qwerty: not found
+.fi
+.SH SEE ALSO
+.BR sh (1),
+.BR execve (2),
+.BR fork (2),
+.BR wait (2)
+.SH BUGS
+No known bugs.
+.SH AUTHORS
+See the AUTHORS file in the repository.
